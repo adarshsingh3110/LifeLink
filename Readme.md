@@ -7,12 +7,14 @@ A MERN web app that connects verified hospitals with nearby eligible blood donor
 - Admin verification of hospitals
 - Donor matching by blood compatibility, donation gap and distance (25 km)
 - Accept or decline requests
-- Donor phone number shown to the hospital only after acceptance
-- Dashboard refreshes every 5 seconds
+- Donor phone number shown to the hospital only after acceptance, and hidden once the request is closed
+- Hospitals can mark requests as fulfilled or cancelled
+- Donation confirmation and donor history
+- Live updates with Socket.IO
 - Responsive layout for phone and laptop
 
 ## Tech Stack
-React, Vite, Tailwind CSS, Node.js, Express, MongoDB
+React, Vite, Tailwind CSS, Node.js, Express, MongoDB, Socket.IO
 
 ## Run Locally
 1. Create `server/.env` with `PORT`, `MONGO_URI`, `CLIENT_URL` and `JWT_SECRET`
@@ -20,6 +22,5 @@ React, Vite, Tailwind CSS, Node.js, Express, MongoDB
 3. Run `npm install` and `npm run dev` in both `server` and `client`
 
 ## Planned
-- Real donation history
-- Live updates with Socket.IO
+- UI improvements
 - Deployment
