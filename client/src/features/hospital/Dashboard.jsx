@@ -22,6 +22,15 @@ export default function Dashboard() {
       alert("Update nahi hua");
     }
   };
+    const donated = async (id, donorId) => {
+    if (!window.confirm("Is donor ne blood donate kar diya?")) return;
+    try {
+      await api.patch(`/requests/${id}/donated`, { donorId });
+      load();
+    } catch (err) {
+      alert(err.response?.data?.message || "Update nahi hua");
+    }
+  };
 
   return (
     <>
@@ -39,6 +48,13 @@ export default function Dashboard() {
                     <td className="p-2">{x.donor?.name}</td>
                     <td className="p-2">{x.status}</td>
                     <td className="p-2">{x.phone || "Hidden"}</td>
+                    <td className="p-2">
+  {x.donatedAt ? "Donated ✓" : x.status === "Accepted" && r.status !== "Cancelled" && (
+    <button onClick={() => donated(r._id, x.donor._id)} className="text-red-600 underline">
+      Donated
+    </button>
+  )}
+</td>
                   </tr>
                 ))}
               </tbody>

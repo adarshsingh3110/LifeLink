@@ -12,6 +12,7 @@ const schema = new mongoose.Schema(
         donor: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
         distance: Number,
         status: { type: String, enum: ["Pending", "Accepted", "Declined"], default: "Pending" },
+          donatedAt: Date,
       },
     ],
   },

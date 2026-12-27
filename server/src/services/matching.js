@@ -35,3 +35,5 @@ export function findDonors(group, lat, lng) {
     { $limit: 50 },
   ]);
 }
+export const isEligible = (donor) =>
+  !donor.lastDonation || donor.lastDonation <= daysAgo(donor.gender === "Male" ? 90 : 120);
