@@ -17,7 +17,8 @@ export default function AppLayout({ role }) {
   const navigate = useNavigate();
 
 const logout = () => {
-  localStorage.clear();
+localStorage.removeItem("token");
+localStorage.removeItem("user");
   navigate("/login");
 };
   return (

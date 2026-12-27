@@ -1,1 +1,43 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap");
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Figtree", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --color-maroon: #7a1028;
+  --color-pulse: #c81e3a;
+  --color-ink: #1c1a22;
+  --color-mist: #f6f4f4;
+  --color-safe: #0f7b6c;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--color-mist); color: var(--color-ink); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--color-pulse); outline-offset: 2px; }
+
+.field { width: 100%; border: 1px solid #cbd5e1; border-radius: .75rem; padding: .75rem 1rem; background: white; }
+.btn { display: inline-block; text-align: center; border-radius: 999px; padding: .75rem 1.5rem; font-weight: 600; transition: transform .2s, filter .2s; }
+.btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.btn-red { background: var(--color-pulse); color: white; }
+.btn-line { border: 2px solid var(--color-pulse); }
+
+.page { animation: fade .4s ease; }
+@keyframes fade { from { opacity: 0; } }
+.beat { stroke-dasharray: 600; animation: beat 2.8s linear infinite; }
+@keyframes beat { from { stroke-dashoffset: 600; } to { stroke-dashoffset: -600; } }
+.reveal { opacity: 0; transform: translateY(16px); transition: .6s ease; }
+.reveal.show { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .page, .beat { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+.dark { color-scheme: dark; --color-ink: #f1eef2; }
+.dark body, .dark .bg-mist, .dark .bg-gray-50 { background-color: #141217; }
+.dark .bg-white, .dark .field, .dark input, .dark select, .dark textarea { background-color: #211e26; }
+.dark .bg-red-50, .dark .bg-red-100, .dark .bg-slate-100 { background-color: #33202a; }
+.dark [class*="border-gray"], .dark [class*="border-slate"], .dark .field { border-color: #47414f; }
+.dark .text-gray-500, .dark .text-gray-600, .dark .text-slate-500, .dark .text-slate-600 { color: #b6afbd; }
+.dark .text-maroon, .dark .text-red-600, .dark .text-red-700 { color: #ff8b9b; }
+.dark .text-safe { color: #4fd1bd; }
+.dark .divide-slate-100 > * { border-color: #47414f; }

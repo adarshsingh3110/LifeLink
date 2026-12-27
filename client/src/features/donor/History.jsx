@@ -17,7 +17,7 @@ export default function History() {
           <div key={h.id} className="rounded-xl border border-gray-200 bg-white p-4">
             <p className="font-semibold">{h.hospital}</p>
             <p className="text-gray-500">
-              {new Date(h.date).toLocaleDateString("en-IN")} • {h.group} patient ke liye
+            {new Date(h.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} • For an {h.group} patient
             </p>
           </div>
         ))}

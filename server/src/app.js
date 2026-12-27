@@ -7,7 +7,7 @@ import donorRoutes from "./routes/donorRoutes.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import requestRoutes from "./routes/requestRoutes.js";
-
+import contactRoutes from "./routes/contactRoutes.js";
 const app = express();
 
 app.use(helmet());
@@ -20,7 +20,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/donors", donorRoutes);
 app.use("/api/admin", adminRoutes); 
 app.use("/api/requests", requestRoutes);
-
+app.use("/api/contact", contactRoutes);
 app.use((req, res) => res.status(404).json({ message: "Route not found" }));
 app.use(errorHandler);
 

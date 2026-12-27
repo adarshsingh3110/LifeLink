@@ -7,6 +7,9 @@ const userSchema = new mongoose.Schema(
     password: { type: String, required: true, select: false },
     role: { type: String, enum: ["donor", "hospital", "admin"], default: "donor" },
     isVerified: { type: Boolean, default: false },
+    phone: { type: String, match: /^[6-9]\d{9}$/ },
+    city: { type: String, trim: true, maxlength: 80 },
+    bloodGroup: { type: String, enum: ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] },
   },
   { timestamps: true }
 );
