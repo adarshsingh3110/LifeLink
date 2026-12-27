@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import {  useState } from "react";
 import api from "../../api/client.js";
+import useLiveRefresh from "../../hooks/useLiveRefresh.js";
 
 export default function Dashboard() {
   const [requests, setRequests] = useState([]);
@@ -7,11 +8,7 @@ export default function Dashboard() {
   const load = () =>
     api.get("/requests/hospital").then(({ data }) => setRequests(data.requests)).catch(console.error);
 
-  useEffect(() => {
-    load();
-    const timer = setInterval(load, 5000);
-    return () => clearInterval(timer);
-  }, []);
+ useLiveRefresh(load);
 
   const close = async (id, status) => {
     if (!window.confirm(`Request ko ${status} mark karein?`)) return;

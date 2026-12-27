@@ -1,6 +1,9 @@
 import BloodRequest from "../models/BloodRequest.js";
 import Donor from "../models/Donor.js";
 import { findDonors, isEligible } from "../services/matching.js";
+import { notifyRequest } from "../sockets/index.js";
+
+const notClosed = { $nin: ["Fulfilled", "Cancelled"] };
 
 export async function createRequest(req, res) {
   if (!req.user.isVerified) return res.status(403).json({ message: "Hospital verified nahi hai" });
@@ -11,11 +14,12 @@ export async function createRequest(req, res) {
   }
 
   const donors = await findDonors(group, lat, lng);
-  await BloodRequest.create({
+  const created = await BloodRequest.create({
     hospital: req.user._id,
     group, units, urgency,
     responses: donors.map((d) => ({ donor: d.user, distance: Math.round(d.distance / 100) / 10 })),
   });
+  await notifyRequest(created._id);
   res.status(201).json({ matched: donors.length });
 }
 
@@ -25,8 +29,8 @@ export async function hospitalRequests(req, res) {
 
   for (const r of requests) {
     for (const x of r.responses) {
-      // phone sirf Accept karne wale ka
-    if ((!r.status || r.status === "Open") && x.status === "Accepted") {
+      // phone sirf open request mein, Accept karne wale ka
+      if ((!r.status || r.status === "Open") && x.status === "Accepted") {
         x.phone = (await Donor.findOne({ user: x.donor?._id }))?.phone;
       }
     }
@@ -50,14 +54,12 @@ export async function donorRequests(req, res) {
   });
 }
 
-const notClosed = { $nin: ["Fulfilled", "Cancelled"] };
-
 export async function respond(req, res) {
   const { status } = req.body || {};
   if (!["Accepted", "Declined"].includes(status)) {
     return res.status(400).json({ message: "Invalid status" });
   }
-    if (status === "Accepted") {
+  if (status === "Accepted") {
     const donor = await Donor.findOne({ user: req.user._id });
     if (!donor || !isEligible(donor)) {
       return res.status(409).json({ message: "Abhi aap donate karne ke liye eligible nahi ho" });
@@ -68,6 +70,7 @@ export async function respond(req, res) {
     { $set: { "responses.$.status": status } }
   );
   if (!result.modifiedCount) return res.status(404).json({ message: "Request not available" });
+  await notifyRequest(req.params.id);
   res.json({ status });
 }
 
@@ -81,8 +84,10 @@ export async function closeRequest(req, res) {
     { status }
   );
   if (!result.modifiedCount) return res.status(404).json({ message: "Request not available" });
+  await notifyRequest(req.params.id);
   res.json({ status });
 }
+
 export async function confirmDonation(req, res) {
   const { donorId } = req.body || {};
   const donor = await Donor.findOne({ user: donorId });
@@ -104,6 +109,7 @@ export async function confirmDonation(req, res) {
 
   donor.lastDonation = now;
   await donor.save();
+  await notifyRequest(req.params.id);
   res.json({ donatedAt: now });
 }
 

@@ -1,16 +1,12 @@
-import { useEffect, useState } from "react";
+import {  useState } from "react";
 import api from "../../api/client.js";
+import useLiveRefresh from "../../hooks/useLiveRefresh.js";
 
 export default function Requests() {
   const [requests, setRequests] = useState([]);
 
   const load = () => api.get("/requests/donor").then(({ data }) => setRequests(data.requests)).catch(console.error);
-
-  useEffect(() => {
-    load();
-    const timer = setInterval(load, 5000);
-    return () => clearInterval(timer);
-  }, []);
+useLiveRefresh(load);
 
   const respond = async (id, status) => {
     try {
