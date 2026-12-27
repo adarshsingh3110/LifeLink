@@ -6,6 +6,7 @@ const schema = new mongoose.Schema(
     group: { type: String, required: true, enum: ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] },
     units: { type: Number, required: true, min: 1, max: 10 },
     urgency: { type: String, enum: ["Urgent", "Critical"], default: "Urgent" },
+    status: { type: String, enum: ["Open", "Fulfilled", "Cancelled"], default: "Open" },
     responses: [
       {
         donor: { type: mongoose.Schema.Types.ObjectId, ref: "User" },

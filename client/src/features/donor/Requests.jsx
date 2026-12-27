@@ -31,7 +31,9 @@ export default function Requests() {
             <p className="text-3xl font-bold text-red-600">{r.group}</p>
             <h3 className="mt-2 font-semibold">{r.hospital}</h3>
             <p className="text-gray-500">{r.units} unit(s) • {r.distance} km • {r.urgency}</p>
-            {r.status !== "Pending" ? (
+            {r.requestStatus !== "Open" ? (
+  <p className="mt-4 text-center text-gray-500">Request {r.requestStatus}</p>
+) : r.status !== "Pending" ? (
               <p className="mt-4 text-center font-semibold">{r.status}</p>
             ) : (
               <div className="mt-4 grid grid-cols-2 gap-2">

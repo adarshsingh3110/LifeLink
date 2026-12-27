@@ -26,7 +26,7 @@ export async function hospitalRequests(req, res) {
   for (const r of requests) {
     for (const x of r.responses) {
       // phone sirf Accept karne wale ka
-      if (x.status === "Accepted") {
+    if ((!r.status || r.status === "Open") && x.status === "Accepted") {
         x.phone = (await Donor.findOne({ user: x.donor?._id }))?.phone;
       }
     }
@@ -44,10 +44,13 @@ export async function donorRequests(req, res) {
       return {
         id: r._id, hospital: r.hospital?.name, group: r.group, units: r.units,
         urgency: r.urgency, distance: mine.distance, status: mine.status,
+        requestStatus: r.status,
       };
     }),
   });
 }
+
+const notClosed = { $nin: ["Fulfilled", "Cancelled"] };
 
 export async function respond(req, res) {
   const { status } = req.body || {};
@@ -55,8 +58,21 @@ export async function respond(req, res) {
     return res.status(400).json({ message: "Invalid status" });
   }
   const result = await BloodRequest.updateOne(
-    { _id: req.params.id, responses: { $elemMatch: { donor: req.user._id, status: "Pending" } } },
+    { _id: req.params.id, status: notClosed, responses: { $elemMatch: { donor: req.user._id, status: "Pending" } } },
     { $set: { "responses.$.status": status } }
+  );
+  if (!result.modifiedCount) return res.status(404).json({ message: "Request not available" });
+  res.json({ status });
+}
+
+export async function closeRequest(req, res) {
+  const { status } = req.body || {};
+  if (!["Fulfilled", "Cancelled"].includes(status)) {
+    return res.status(400).json({ message: "Invalid status" });
+  }
+  const result = await BloodRequest.updateOne(
+    { _id: req.params.id, hospital: req.user._id, status: notClosed }, // sirf apni request
+    { status }
   );
   if (!result.modifiedCount) return res.status(404).json({ message: "Request not available" });
   res.json({ status });
